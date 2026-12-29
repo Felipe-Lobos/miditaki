@@ -2,7 +2,8 @@
 export const es = {
   app: { name: 'MidiTaki', tagline: 'De MIDI a video de notas en cascada', brandMidi: 'MIDI', brandTaki: 'Taki' },
   common: { reset: 'Restablecer', cancel: 'Cancelar', close: 'Cerrar', done: 'Listo', retry: 'Reintentar', copied: 'Copiado', pickColor: 'Abrir selector de color',
-    invalidHex: 'Color no válido. Usa el formato #rrggbb.', modified: 'modificado', advanced: 'Ajustes avanzados',
+    invalidHex: 'Color no válido. Usa el formato #rrggbb.', modified: 'modificado',
+    modifiedHint: 'Modificado respecto a los valores por defecto', advanced: 'Ajustes avanzados',
   },
 
   top: {
@@ -82,7 +83,7 @@ export const es = {
     glow: 'Resplandor en las notas',
     glowUseNote: 'Usar el color de cada nota',
     glowColor: 'Color del resplandor', glowStrength: 'Intensidad', glowRadius: 'Extensión',
-    relief: 'Volumen de notas y teclas',
+    relief: 'Relieve 3D de notas y teclas',
     reliefHint: 'Efecto de relieve en 3D. 0 % = plano; 100 % = relieve máximo.',
   },
   particles: {

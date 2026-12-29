@@ -12,7 +12,7 @@ import { PRESET_GROUPS, PRESETS, type PresetGroup, type PresetId } from '../../c
 import { PresetPreview } from './PresetCard';
 import { TABS, useUiStore, type Tab } from '../../store/uiStore';
 import { exportPreset, importPreset, sanitizeStyle } from '../../core/style/presetIO';
-import { ChevronIcon, GearIcon } from '../TopbarIcons';
+import { ChevronIcon, GearIcon, PencilIcon } from '../TopbarIcons';
 import { Modal } from '../Modal';
 import { notify, useNoticeStore } from '../../store/noticeStore';
 import { t } from '../../i18n';
@@ -65,15 +65,21 @@ const readRecent = (): PresetId[] => {
   }
 };
 
+/** Marca de lápiz: valor distinto del predeterminado (nunca es decoración). */
+function ModMark() {
+  return <span className="mod-mark" aria-hidden="true"><PencilIcon /></span>;
+}
+
 function Disclosure({ id, label, open, dirty, onToggle, children }: {
   id: string; label: string; open: boolean; dirty?: boolean; onToggle: () => void; children: ReactNode;
 }) {
   return (
     <div className="disclosure">
-      <button type="button" className="disclosure-btn" aria-expanded={open} aria-controls={id} onClick={onToggle}>
+      <button type="button" className="disclosure-btn" aria-expanded={open} aria-controls={id} onClick={onToggle}
+        title={dirty ? t.common.modifiedHint : undefined}>
         <ChevronIcon />
         <span>{label}</span>
-        {dirty && <span className="mod-dot" aria-hidden="true" />}
+        {dirty && <><ModMark /><span className="sr-only"> ({t.common.modified})</span></>}
       </button>
       {open && <div id={id} className="disclosure-body">{children}</div>}
     </div>
@@ -143,12 +149,15 @@ export function SidePanel() {
   const lineColor = style.hitLineSync ? style.noteColor : style.hitLineColor;
   const particleColor = style.particleSync ? style.noteColor : style.particleColor;
 
-  const sectionTitle = (label: string, keys: readonly StyleKey[]) => (
-    <p className="group-title">
-      {label}
-      {hasChanges(keys) && <><span className="mod-dot" aria-hidden="true" /><span className="sr-only"> ({t.common.modified})</span></>}
-    </p>
-  );
+  const sectionTitle = (label: string, keys: readonly StyleKey[]) => {
+    const dirty = hasChanges(keys);
+    return (
+      <p className="group-title" title={dirty ? t.common.modifiedHint : undefined}>
+        {label}
+        {dirty && <><ModMark /><span className="sr-only"> ({t.common.modified})</span></>}
+      </p>
+    );
+  };
 
   const num = (k: NumKey, label: string, min: number, max: number,
     opts: { step?: number; unit?: string; hint?: string; format?: (v: number) => string } = {}) => (
@@ -217,8 +226,12 @@ export function SidePanel() {
         <span className="side-title">{t.top.settings}</span>
         <div className="side-actions">
           <button type="button" className={generalDirty ? 'icon-btn side-gear has-changes' : 'icon-btn side-gear'}
-            title={t.general.title} aria-label={`${t.general.title}${generalDirty ? ` (${t.common.modified})` : ''}`}
-            aria-haspopup="dialog" onClick={() => setGeneralOpen(true)}><GearIcon /></button>
+            title={generalDirty ? `${t.general.title} — ${t.common.modifiedHint}` : t.general.title}
+            aria-label={`${t.general.title}${generalDirty ? ` (${t.common.modified})` : ''}`}
+            aria-haspopup="dialog" onClick={() => setGeneralOpen(true)}>
+            <GearIcon />
+            {generalDirty && <ModMark />}
+          </button>
           <button type="button" className="icon-btn side-collapse" title={t.top.hideSettings} aria-label={t.top.hideSettings} onClick={closePanel}><ChevronIcon /></button>
         </div>
       </div>
@@ -238,10 +251,12 @@ export function SidePanel() {
             <button key={id} id={`tab-${id}`} role="tab" aria-selected={id === tab} aria-controls="side-panel"
               tabIndex={id === tab ? 0 : -1}
               aria-label={`${t.tabs[id]}${dirty ? ` (${t.common.modified})` : ''}`}
+              title={dirty ? `${t.tabs[id]} — ${t.common.modifiedHint}` : undefined}
               ref={(el) => { tabRefs.current[i] = el; }}
               className={`${id === tab ? 'on' : ''}${dirty ? ' has-changes' : ''}`.trim()}
               onClick={() => changeTab(id)} onKeyDown={(e) => onTabKey(e, i)}>
               {t.tabs[id]}
+              {dirty && <ModMark />}
             </button>
           );
         })}
