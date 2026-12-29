@@ -1,7 +1,7 @@
 /** Todos los textos de la interfaz. Para añadir otro idioma: crear en.ts con la misma forma (tipo Strings). */
 export const es = {
   app: { name: 'MidiTaki', tagline: 'De MIDI a video de notas en cascada', brandMidi: 'MIDI', brandTaki: 'Taki' },
-  common: { reset: 'Restablecer', cancel: 'Cancelar', close: 'Cerrar', retry: 'Reintentar', copied: 'Copiado', pickColor: 'Abrir selector de color',
+  common: { reset: 'Restablecer', cancel: 'Cancelar', close: 'Cerrar', done: 'Listo', retry: 'Reintentar', copied: 'Copiado', pickColor: 'Abrir selector de color',
     invalidHex: 'Color no válido. Usa el formato #rrggbb.', modified: 'modificado', advanced: 'Ajustes avanzados',
   },
 
@@ -39,7 +39,7 @@ export const es = {
     overlayReplace: (name: string) => `Suelta para reemplazar «${name}»`,
   },
 
-  tabs: { notes: 'Notas', keyboard: 'Teclado', scene: 'Escena', effects: 'Efectos', general: 'General', presets: 'Presets' },
+  tabs: { notes: 'Notas', keyboard: 'Teclado', scene: 'Escena', presets: 'Presets' },
   notes: {
     color: 'Color de las notas', colorType: 'Tipo de color',
     colorHint: '«Un solo color» pinta todas igual; «Graves y agudos» usa dos colores según la altura.',
@@ -96,6 +96,7 @@ export const es = {
     useNote: 'Usar el color de la nota que las origina',
   },
   general: {
+    title: 'Ajustes generales',
     volume: 'Volumen general',
     volumeHint: 'Afecta a la reproducción y al audio exportado. No se guarda en los presets.',
     leadTail: 'Mostrar entrada y cola en la vista previa',

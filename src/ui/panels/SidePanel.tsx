@@ -1,15 +1,19 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { ColorField, Segmented, Slider, Toggle } from '../controls/controls';
+import { HitLineArt, ParticleArt, VisualPicker } from '../controls/VisualPicker';
 import { percent } from '../controls/format';
 import { useStyleStore } from '../../store/styleStore';
 import { useSongStore } from '../../store/songStore';
 import { useSettingsStore } from '../../store/settingsStore';
 import { defaultStyle, type BoolKey, type ColorKey, type NumKey, type Style } from '../../core/style/schema';
+import type { HitLineStyle, ParticleType } from '../../core/style/schema';
 import { PRESET_GROUPS, PRESETS, type PresetGroup, type PresetId } from '../../core/style/presets';
 import { PresetPreview } from './PresetCard';
 import { TABS, useUiStore, type Tab } from '../../store/uiStore';
 import { exportPreset, importPreset, sanitizeStyle } from '../../core/style/presetIO';
-import { ChevronIcon } from '../TopbarIcons';
+import { ChevronIcon, GearIcon } from '../TopbarIcons';
+import { Modal } from '../Modal';
 import { notify, useNoticeStore } from '../../store/noticeStore';
 import { t } from '../../i18n';
 
@@ -40,11 +44,15 @@ const KEYS = {
 const TAB_KEYS: Record<Tab, StyleKey[]> = {
   notes: [...KEYS.notesColor, ...KEYS.notesShape, ...KEYS.notesLabels, ...KEYS.notesFinish],
   keyboard: [...KEYS.keysColors, ...KEYS.keysPressed, ...KEYS.keysSize, ...KEYS.keysLine],
-  scene: [...KEYS.sceneBg, ...KEYS.octaves],
-  effects: [...KEYS.glow, ...KEYS.particles],
-  general: [],
+  scene: [...KEYS.sceneBg, ...KEYS.octaves, ...KEYS.glow, ...KEYS.particles],
   presets: [],
 };
+
+const HIT_LINE_STYLES: readonly HitLineStyle[] = ['straight', 'neon', 'mist', 'fog', 'electric', 'static'];
+const PARTICLE_TYPES: readonly ParticleType[] = [
+  'sparks', 'embers', 'trails', 'stars', 'friction', 'electric',
+  'smoke', 'bubbles', 'petals', 'fireflies', 'pixels', 'dust',
+];
 
 const RECENT_KEY = 'miditaki:recent-presets';
 const readRecent = (): PresetId[] => {
@@ -78,6 +86,7 @@ export function SidePanel() {
   const [query, setQuery] = useState('');
   const [confirmResetTab, setConfirmResetTab] = useState<Tab | null>(null);
   const [toolsOpen, setToolsOpen] = useState(false); // en móvil, Exportar/Importar se pliegan tras «⋯»
+  const [generalOpen, setGeneralOpen] = useState(false); // diálogo de ajustes generales (fuera de pestañas)
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({ basic: true, learn: true });
   const [recent, setRecent] = useState<PresetId[]>(readRecent);
   const [lineAdvOpen, setLineAdvOpen] = useState(false);
@@ -129,7 +138,10 @@ export function SidePanel() {
   };
 
   const hasChanges = (keys: readonly StyleKey[]) => keys.some((k) => style[k] !== defaultStyle[k]);
-  const tabDirty = (id: Tab) => id === 'general' ? volume !== 1 || previewLeadTail : hasChanges(TAB_KEYS[id]);
+  const tabDirty = (id: Tab) => hasChanges(TAB_KEYS[id]);
+  const generalDirty = volume !== 1 || previewLeadTail;
+  const lineColor = style.hitLineSync ? style.noteColor : style.hitLineColor;
+  const particleColor = style.particleSync ? style.noteColor : style.particleColor;
 
   const sectionTitle = (label: string, keys: readonly StyleKey[]) => (
     <p className="group-title">
@@ -199,10 +211,16 @@ export function SidePanel() {
   const outside = song ? song.notes.filter((n) => n.midi < range.low || n.midi > range.high).length : 0;
 
   return (
+    <>
     <aside className={panelOpen ? 'side' : 'side closed'} aria-label={t.top.settings}>
       <div className="side-head">
         <span className="side-title">{t.top.settings}</span>
-        <button className="icon-btn side-collapse" title={t.top.hideSettings} aria-label={t.top.hideSettings} onClick={closePanel}><ChevronIcon /></button>
+        <div className="side-actions">
+          <button type="button" className={generalDirty ? 'icon-btn side-gear has-changes' : 'icon-btn side-gear'}
+            title={t.general.title} aria-label={`${t.general.title}${generalDirty ? ` (${t.common.modified})` : ''}`}
+            aria-haspopup="dialog" onClick={() => setGeneralOpen(true)}><GearIcon /></button>
+          <button type="button" className="icon-btn side-collapse" title={t.top.hideSettings} aria-label={t.top.hideSettings} onClick={closePanel}><ChevronIcon /></button>
+        </div>
       </div>
 
       <div className="side-preview">
@@ -291,8 +309,11 @@ export function SidePanel() {
               {bool('hitLineSync', t.keyboard.lineUseNote)}
               {!style.hitLineSync && color('hitLineColor', t.keyboard.hitColor)}
               {style.hitLineSync && style.colorMode === 'pitch' && <p className="hint">{t.keyboard.lineSyncNote}</p>}
-              <Segmented label={t.keyboard.lineStyle} wrap value={style.hitLineStyle} onChange={(v) => patch({ hitLineStyle: v })}
-                options={(['straight', 'neon', 'mist', 'fog', 'electric', 'static'] as const).map((v) => ({ value: v, text: t.hitStyles[v] }))} />
+              <VisualPicker label={t.keyboard.lineStyle} columns={3} value={style.hitLineStyle} onChange={(v) => patch({ hitLineStyle: v })}
+                options={HIT_LINE_STYLES.map((v) => ({
+                  value: v, text: t.hitStyles[v],
+                  art: <span className="vis-tint" style={{ color: lineColor, background: style.background }}><HitLineArt kind={v} /></span>,
+                }))} />
               {style.hitLineStyle !== 'straight' && num('hitLineIntensity', t.keyboard.lineIntensity, 0, 2, { step: 0.05, format: percent })}
               <Disclosure id="line-advanced" label={t.common.advanced} open={lineAdvOpen} dirty={hasChanges(KEYS.lineAdvanced)}
                 onToggle={() => setLineAdvOpen((o) => !o)}>
@@ -322,9 +343,6 @@ export function SidePanel() {
               {num('octaveLineOpacity', t.scene.octaveOpacity, 0.05, 1, { format: percent })}
             </div>}
           </div>
-        </>}
-
-        {tab === 'effects' && <>
           <div className="card">
             {sectionTitle(t.sections.effectsGlow, KEYS.glow)}
             {bool('glow', t.effects.glow)}
@@ -340,15 +358,13 @@ export function SidePanel() {
             {sectionTitle(t.sections.effectsParticles, KEYS.particles)}
             {bool('particles', t.particles.enable)}
             {style.particles && <div className="indent" role="group" aria-label={t.sections.effectsParticles}>
-              <Segmented label={t.particles.type} wrap value={style.particleType} onChange={(v) => patch({ particleType: v })}
-                options={[
-                  { value: 'sparks', text: t.particles.sparks }, { value: 'embers', text: t.particles.embers },
-                  { value: 'trails', text: t.particles.trails }, { value: 'stars', text: t.particles.stars },
-                  { value: 'friction', text: t.particles.friction }, { value: 'electric', text: t.particles.electric },
-                  { value: 'smoke', text: t.particles.smoke }, { value: 'bubbles', text: t.particles.bubbles },
-                  { value: 'petals', text: t.particles.petals }, { value: 'fireflies', text: t.particles.fireflies },
-                  { value: 'pixels', text: t.particles.pixels }, { value: 'dust', text: t.particles.dust },
-                ]} />
+              <VisualPicker label={t.particles.type} columns={2} value={style.particleType} onChange={(v) => patch({ particleType: v })}
+                options={PARTICLE_TYPES.map((v) => ({
+                  value: v, text: t.particles[v],
+                  art: <span className={style.particleGlow ? 'vis-tint has-glow' : 'vis-tint'} style={{ color: particleColor, background: style.background }}>
+                    <ParticleArt type={v} />
+                  </span>,
+                }))} />
               {num('particleAmount', t.particles.amount, 2, 120, { step: 1, unit: ' /s', hint: t.particles.amountHint })}
               {bool('particleSync', t.particles.useNote)}
               {!style.particleSync && color('particleColor', t.particles.color)}
@@ -361,18 +377,6 @@ export function SidePanel() {
                 {bool('particleGlow', t.particles.glow)}
               </Disclosure>
             </div>}
-          </div>
-        </>}
-
-        {tab === 'general' && <>
-          <div className="card">
-            <p className="group-title">{t.sections.generalSound}</p>
-            <Slider label={t.general.volume} value={volume} def={1} min={0} max={1.5} step={0.05} format={percent}
-              hint={t.general.volumeHint} onChange={setVolume} />
-          </div>
-          <div className="card">
-            <p className="group-title">{t.sections.generalPreview}</p>
-            <Toggle label={t.general.leadTail} value={previewLeadTail} hint={t.general.leadTailHint} onChange={setPreviewLeadTail} />
           </div>
         </>}
 
@@ -444,5 +448,24 @@ export function SidePanel() {
         </>}
       </div>
     </aside>
+    {generalOpen && createPortal(
+      <Modal labelledBy="general-title" onClose={() => setGeneralOpen(false)} className="general-modal">
+        <h2 id="general-title">{t.general.title}</h2>
+        <div className="card">
+          <p className="group-title">{t.sections.generalSound}</p>
+          <Slider label={t.general.volume} value={volume} def={1} min={0} max={1.5} step={0.05} format={percent}
+            hint={t.general.volumeHint} onChange={setVolume} />
+        </div>
+        <div className="card">
+          <p className="group-title">{t.sections.generalPreview}</p>
+          <Toggle label={t.general.leadTail} value={previewLeadTail} hint={t.general.leadTailHint} onChange={setPreviewLeadTail} />
+        </div>
+        <div className="modal-actions">
+          <button type="button" className="btn primary" onClick={() => setGeneralOpen(false)}>{t.common.close}</button>
+        </div>
+      </Modal>,
+      document.body,
+    )}
+    </>
   );
 }

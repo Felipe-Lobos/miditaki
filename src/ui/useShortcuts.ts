@@ -26,7 +26,9 @@ export function useShortcuts(enabled: boolean) {
 
   useEffect(() => {
     const active = (e: KeyboardEvent) =>
-      enabledRef.current && !useExportStore.getState().open && !e.ctrlKey && !e.metaKey && !e.altKey && !ownsKeys(e.target);
+      enabledRef.current && !useExportStore.getState().open
+      && !document.querySelector('.modal-back, .color-pop')
+      && !e.ctrlKey && !e.metaKey && !e.altKey && !ownsKeys(e.target);
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (!active(e)) return;
