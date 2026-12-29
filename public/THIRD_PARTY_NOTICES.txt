@@ -18,9 +18,9 @@ PIANO (muestras de audio)
   la licencia de las grabaciones sigue siendo la del autor original.
 
 TIPOGRAFÍAS (SIL Open Font License 1.1)
-  Inter ..................... OFL-1.1   https://rsms.me/inter/
-  Space Grotesk ............. OFL-1.1   https://github.com/floriankarsten/space-grotesk
-  Se distribuyen con el paquete npm @fontsource (inter y space-grotesk, versión 5.3.0).
+  Instrument Sans ........... OFL-1.1   https://github.com/Instrument/instrument-sans
+  Bricolage Grotesque ....... OFL-1.1   https://github.com/ateliertriay/bricolage
+  Se distribuyen con el paquete npm @fontsource-variable (instrument-sans y bricolage-grotesque, versión 6.0.x).
   Licencia: https://openfontlicense.org — el copyright y el texto completo están en THIRD_PARTY_LICENSES.txt.
   Las fuentes no se han modificado ni se venden por separado.
 

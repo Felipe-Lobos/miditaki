@@ -22,6 +22,6 @@ export const LIBRARIES = [
   { name: 'react-colorful', license: 'MIT', url: 'https://github.com/omgovich/react-colorful' },
   { name: '@tonejs/midi', license: 'MIT', url: 'https://github.com/Tonejs/Midi' },
   { name: 'Mediabunny', license: 'MPL-2.0', url: 'https://mediabunny.dev' },
-  { name: 'Inter (tipografía)', license: 'OFL-1.1', url: 'https://rsms.me/inter/' },
-  { name: 'Space Grotesk (tipografía)', license: 'OFL-1.1', url: 'https://github.com/floriankarsten/space-grotesk' },
+  { name: 'Instrument Sans (tipografía)', license: 'OFL-1.1', url: 'https://github.com/Instrument/instrument-sans' },
+  { name: 'Bricolage Grotesque (tipografía)', license: 'OFL-1.1', url: 'https://github.com/ateliertriay/bricolage' },
 ];

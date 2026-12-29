@@ -22,8 +22,8 @@ const MAX_PARTICLES = 900; // tope de partículas dibujadas a la vez (protege ta
 interface KeyView { rect: KeyRect; g: Graphics; pressTint: number | null }
 
 // Etiquetas con el nombre de la nota: texto blanco en un canvas (se tiñe con tint), una textura por nombre y tamaño
-const LABEL_FAMILY = '"Space Grotesk", Inter, system-ui, sans-serif';
-const LABEL_FONT_SPEC = '700 16px "Space Grotesk"';
+const LABEL_FAMILY = '"Instrument Sans Variable", system-ui, sans-serif';
+const LABEL_FONT_SPEC = '700 16px "Instrument Sans Variable"';
 const LABEL_SAMPLE = 'DoReMiFaSolLaSi#';
 
 const gray = (v: number) => Math.round(255 * v) * 0x010101;

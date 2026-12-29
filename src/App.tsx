@@ -61,79 +61,77 @@ function Main() {
   }, [song]);
 
   return (
-    <div className="app">
-      <header className="topbar">
-        <div className="brand" aria-label={t.app.name}>
-          <Logo />
-          <div className="brand-text">
+    <>
+      <div className="app">
+        <header className="topbar">
+          <div className="brand">
+            <Logo />
             <h1 className="brand-name">{t.app.brandMidi}<em>{t.app.brandTaki}</em></h1>
-            <span className="brand-tag">{t.app.brandTag}</span>
           </div>
-        </div>
 
-        <div className="tb-file">
-          <label className="btn">
-            {t.top.loadMidi}
-            <input type="file" accept=".mid,.midi" hidden onChange={pickMidi} />
-          </label>
-          <span className="file-name muted" title={fileName || undefined}>{fileName || t.top.noFile}</span>
-          {t.audioStatus[audioStatus] && (
-            <span className={`chip ${audioStatus}`} role="status" title={t.audioStatus[audioStatus]}>
-              <i /><span>{t.audioStatus[audioStatus]}</span>
-            </span>
+          <div className="tb-file">
+            <label className="btn file-btn">
+              {t.top.loadMidi}
+              <input className="file-input" type="file" accept=".mid,.midi" onChange={pickMidi} />
+            </label>
+            <span className="file-name muted" title={fileName || undefined}>{fileName || t.top.noFile}</span>
+            {t.audioStatus[audioStatus] && (
+              <span className={`chip ${audioStatus}`} role="status" title={t.audioStatus[audioStatus]}>
+                <i /><span>{t.audioStatus[audioStatus]}</span>
+              </span>
+            )}
+          </div>
+
+          <div className="tb-view">
+            <select value={rangeKey} title={t.top.keyboardLabel} aria-label={t.top.keyboardLabel} onChange={(e) => setRangeKey(e.target.value)}>
+              {KEYBOARD_OPTIONS.map((k) => (
+                <option key={k} value={k}>{k === 'auto' ? t.top.keyboardAuto : t.top.keys(Number(k))}</option>
+              ))}
+            </select>
+            <select className="inline" value={format} title={t.export.format} aria-label={t.export.format}
+              onChange={(e) => setFormat(e.target.value as 'landscape' | 'portrait')}>
+              <option value="landscape">{t.top.landscapeShort}</option>
+              <option value="portrait">{t.top.portraitShort}</option>
+            </select>
+          </div>
+
+          <div className="tb-actions">
+            <button className="icon-btn" title={t.top.about} aria-label={t.top.about} onClick={() => setAboutOpen(true)}><InfoIcon /></button>
+            <button className="btn primary" disabled={!song || !compat.webCodecs}
+              title={compat.webCodecs ? undefined : t.top.exportUnavailable}
+              onClick={() => {
+                transport.pause();
+                useExportStore.getState().openDialog(Math.round(useStyleStore.getState().style.fallSeconds * 2) / 2);
+              }}>{t.top.export}</button>
+          </div>
+        </header>
+
+        <main className={panelOpen ? 'main' : 'main panel-closed'}>
+          <div className={`viewer ${format}`}>
+            <div className="stage">
+              <PreviewCanvas />
+              {!song && !welcomeClosed && <EmptyCard onClose={() => setWelcomeClosed(true)} />}
+            </div>
+            <Timeline min={b.min} max={b.max} />
+          </div>
+          <SidePanel />
+          {!panelOpen && (
+            <button className="panel-tab" title={t.top.showSettings} aria-label={t.top.showSettings} onClick={() => setPanelOpen(true)}>
+              <span className="pt-chev"><ChevronIcon /></span>
+              <span className="pt-sliders"><SlidersIcon /></span>
+              <span className="pt-label">{t.top.settings}</span>
+            </button>
           )}
-        </div>
+        </main>
 
-        <div className="tb-view">
-          <select value={rangeKey} title={t.top.keyboardLabel} aria-label={t.top.keyboardLabel} onChange={(e) => setRangeKey(e.target.value)}>
-            {KEYBOARD_OPTIONS.map((k) => (
-              <option key={k} value={k}>{k === 'auto' ? t.top.keyboardAuto : t.top.keys(Number(k))}</option>
-            ))}
-          </select>
-          <select className="inline" value={format} title={t.export.format} aria-label={t.export.format}
-            onChange={(e) => setFormat(e.target.value as 'landscape' | 'portrait')}>
-            <option value="landscape">{t.top.landscapeShort}</option>
-            <option value="portrait">{t.top.portraitShort}</option>
-          </select>
-        </div>
+        <Footer />
 
-        <div className="tb-actions">
-          <button className="icon-btn" title={t.top.about} aria-label={t.top.about} onClick={() => setAboutOpen(true)}><InfoIcon /></button>
-          <button className="btn primary" disabled={!song || !compat.webCodecs}
-            title={compat.webCodecs ? undefined : t.top.exportUnavailable}
-            onClick={() => {
-              transport.pause();
-              useExportStore.getState().openDialog(Math.round(useStyleStore.getState().style.fallSeconds * 2) / 2);
-            }}>{t.top.export}</button>
-        </div>
-      </header>
-
-      <NoticeBar />
-
-      <div className={panelOpen ? 'main' : 'main panel-closed'}>
-        <div className={`viewer ${format}`}>
-          <div className="stage">
-            <PreviewCanvas />
-            {!song && !welcomeClosed && <EmptyCard onClose={() => setWelcomeClosed(true)} />}
-          </div>
-          <Timeline min={b.min} max={b.max} />
-        </div>
-        <SidePanel />
-        {!panelOpen && (
-          <button className="panel-tab" title={t.top.showSettings} aria-label={t.top.showSettings} onClick={() => setPanelOpen(true)}>
-            <span className="pt-chev"><ChevronIcon /></span>
-            <span className="pt-sliders"><SlidersIcon /></span>
-            <span className="pt-label">{t.top.settings}</span>
-          </button>
-        )}
+        {dragging && <DropOverlay fileName={fileName} />}
       </div>
-
-      <Footer />
-
-      {dragging && <DropOverlay fileName={fileName} />}
+      <NoticeBar />
       <ExportDialog />
       <AboutDialog open={aboutOpen} onClose={() => setAboutOpen(false)} />
-    </div>
+    </>
   );
 }
 

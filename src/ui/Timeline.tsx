@@ -31,6 +31,7 @@ export function Timeline(p: { min: number; max: number }) {
         <Icon><path d="M6 5v14" fill="none" /><path d="M19 6v12L9.5 12z" stroke="none" /></Icon>
       </button>
       <input type="range" min={p.min} max={p.max} step={0.01} value={time} disabled={!hasSong}
+        aria-label={t.transport.position} aria-valuetext={`${time.toFixed(2)} s`}
         style={{ '--fill': `${fill}%` } as CSSProperties} onChange={(e) => transport.seek(Number(e.target.value))} />
       <span className="muted time">{time.toFixed(2)} / {(hasSong ? p.max : 0).toFixed(2)} s</span>
       <button className="icon-btn" title={t.transport.muteTitle} aria-label={muted ? t.transport.soundOff : t.transport.soundOn}

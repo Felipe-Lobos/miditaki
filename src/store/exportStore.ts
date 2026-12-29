@@ -35,7 +35,7 @@ export const useExportStore = create<ExportState>()(
       progress: { frame: 0, total: 0, fps: 0, etaSec: 0 },
       message: null,
       patch: (p) => set(p),
-      openDialog: (leadIn) => set({ open: true, phase: 'idle', message: null, leadIn }),
+      openDialog: (leadIn) => set({ open: true, phase: 'idle', message: null, leadIn, support: null }),
       close: () => set({ open: false }),
     }),
     {

@@ -83,7 +83,7 @@ La aplicación se publica en GitHub Pages; la ruta base se configura en `vite.co
 
 ## Tecnologías
 
-[Vite](https://vite.dev) · [React 19](https://react.dev) · TypeScript · [Zustand](https://github.com/pmndrs/zustand) · [Pixi.js](https://pixijs.com) · [pixi-filters](https://github.com/pixijs/filters) · [react-colorful](https://github.com/omgovich/react-colorful) · [@tonejs/midi](https://github.com/Tonejs/Midi) · [Mediabunny](https://mediabunny.dev) · tipografías [Inter](https://rsms.me/inter/) y [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk) (SIL OFL) vía [Fontsource](https://fontsource.org).
+[Vite](https://vite.dev) · [React 19](https://react.dev) · TypeScript · [Zustand](https://github.com/pmndrs/zustand) · [Pixi.js](https://pixijs.com) · [pixi-filters](https://github.com/pixijs/filters) · [react-colorful](https://github.com/omgovich/react-colorful) · [@tonejs/midi](https://github.com/Tonejs/Midi) · [Mediabunny](https://mediabunny.dev) · tipografías [Instrument Sans](https://github.com/Instrument/instrument-sans) y [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (SIL OFL) vía [Fontsource](https://fontsource.org).
 
 ## Sobre el desarrollo
 

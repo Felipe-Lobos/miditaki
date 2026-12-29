@@ -17,9 +17,9 @@ export function EmptyCard(p: { onClose: () => void }) {
         <button className="card-close" title={t.common.close} aria-label={t.common.close} onClick={p.onClose}>✕</button>
         <h2>{t.drop.title}</h2>
         <p className="muted">{t.drop.or}</p>
-        <label className="btn primary">
+        <label className="btn primary file-btn">
           {t.drop.choose}
-          <input type="file" accept=".mid,.midi" hidden onChange={pickMidi} />
+          <input className="file-input" type="file" accept=".mid,.midi" onChange={pickMidi} />
         </label>
         <ol>{t.drop.steps.map((s) => <li key={s}>{s}</li>)}</ol>
         <p className="muted">{t.drop.privacy}</p>

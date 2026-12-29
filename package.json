@@ -14,8 +14,8 @@
     "licencias": "generate-license-file --input package.json --output public/THIRD_PARTY_LICENSES.txt --overwrite"
   },
   "dependencies": {
-    "@fontsource/inter": "^5.3.0",
-    "@fontsource/space-grotesk": "^5.3.0",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.2",
+    "@fontsource-variable/instrument-sans": "^6.0.0",
     "@tonejs/midi": "^2.0.28",
     "mediabunny": "^1.62.1",
     "pixi-filters": "^6.1.5",
