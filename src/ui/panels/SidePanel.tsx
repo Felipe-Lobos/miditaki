@@ -86,6 +86,25 @@ function Disclosure({ id, label, open, dirty, onToggle, children }: {
   );
 }
 
+/** Sección grande de una pestaña: se puede plegar y conserva la marca M al estar cerrada. */
+function PanelSection({ id, title, open, dirty, onToggle, children }: {
+  id: string; title: string; open: boolean; dirty?: boolean; onToggle: () => void; children: ReactNode;
+}) {
+  return (
+    <section className="card section" aria-labelledby={`${id}-title`}>
+      <button type="button" className="section-head" aria-expanded={open} aria-controls={id} onClick={onToggle}
+        title={dirty ? t.common.modifiedHint : undefined}>
+        <span className="group-title" id={`${id}-title`}>
+          {title}
+          {dirty && <><ModMark /><span className="sr-only"> ({t.common.modified})</span></>}
+        </span>
+        <ChevronIcon />
+      </button>
+      {open && <div id={id} className="section-body">{children}</div>}
+    </section>
+  );
+}
+
 export function SidePanel() {
   const { tab, setTab, panelOpen, setPanelOpen } = useUiStore();
   const [importError, setImportError] = useState<{ tab: Tab; message: string } | null>(null);
@@ -93,7 +112,8 @@ export function SidePanel() {
   const [confirmResetTab, setConfirmResetTab] = useState<Tab | null>(null);
   const [toolsOpen, setToolsOpen] = useState(false); // en móvil, Exportar/Importar se pliegan tras «⋯»
   const [generalOpen, setGeneralOpen] = useState(false); // diálogo de ajustes generales (fuera de pestañas)
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({ basic: true, learn: true });
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
   const [recent, setRecent] = useState<PresetId[]>(readRecent);
   const [lineAdvOpen, setLineAdvOpen] = useState(false);
   const [particleAdvOpen, setParticleAdvOpen] = useState(false);
@@ -149,15 +169,13 @@ export function SidePanel() {
   const lineColor = style.hitLineSync ? style.noteColor : style.hitLineColor;
   const particleColor = style.particleSync ? style.noteColor : style.particleColor;
 
-  const sectionTitle = (label: string, keys: readonly StyleKey[]) => {
-    const dirty = hasChanges(keys);
-    return (
-      <p className="group-title" title={dirty ? t.common.modifiedHint : undefined}>
-        {label}
-        {dirty && <><ModMark /><span className="sr-only"> ({t.common.modified})</span></>}
-      </p>
-    );
-  };
+  const sectionOpen = (id: string) => openSections[id] === true;
+  const toggleSection = (id: string) => setOpenSections((s) => ({ ...s, [id]: !s[id] }));
+  const section = (id: string, label: string, keys: readonly StyleKey[], children: ReactNode) => (
+    <PanelSection id={id} title={label} open={sectionOpen(id)} dirty={hasChanges(keys)} onToggle={() => toggleSection(id)}>
+      {children}
+    </PanelSection>
+  );
 
   const num = (k: NumKey, label: string, min: number, max: number,
     opts: { step?: number; unit?: string; hint?: string; format?: (v: number) => string } = {}) => (
@@ -264,35 +282,31 @@ export function SidePanel() {
 
       <div className="panel" id="side-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} ref={panelRef}>
         {tab === 'notes' && <>
-          <div className="card">
-            {sectionTitle(t.sections.notesColor, KEYS.notesColor)}
+          {section('notes-color', t.sections.notesColor, KEYS.notesColor, <>
             <Segmented label={t.notes.colorType} hint={t.notes.colorHint} value={style.colorMode} onChange={(v) => patch({ colorMode: v })}
               options={[{ value: 'solid', text: t.notes.solid }, { value: 'pitch', text: t.notes.byPitch }]} />
             {color('noteColor', style.colorMode === 'pitch' ? t.notes.bass : t.notes.color)}
             {style.colorMode === 'pitch' && color('noteColor2', t.notes.treble)}
-          </div>
-          <div className="card">
-            {sectionTitle(t.sections.notesShape, KEYS.notesShape)}
+          </>)}
+          {section('notes-shape', t.sections.notesShape, KEYS.notesShape, <>
             {num('noteRadius', t.notes.radius, 0, 24, { step: 1, unit: ' px' })}
             {num('noteGap', t.notes.gap, 0, 8, { step: 1, unit: ' px' })}
             {num('noteOpacity', t.notes.opacity, 0.2, 1, { format: percent })}
             {bool('velocityOpacity', t.notes.velocity)}
-          </div>
-          <div className="card">
-            {sectionTitle(t.sections.notesLabels, KEYS.notesLabels)}
+          </>)}
+          {section('notes-labels', t.sections.notesLabels, KEYS.notesLabels, <>
             <Segmented label={t.notes.labelFormat} value={style.noteLabels} onChange={(v) => patch({ noteLabels: v })}
               options={[{ value: 'off', text: t.notes.labelsOff }, { value: 'solfege', text: t.notes.solfege }, { value: 'letters', text: t.notes.letters }]} />
             {style.noteLabels !== 'off' && <>
               {num('noteLabelSize', t.notes.labelSize, 0.5, 1.2, { step: 0.05, format: percent })}
               {num('noteLabelOpacity', t.notes.labelOpacity, 0.2, 1, { format: percent })}
             </>}
-          </div>
-          <div className="card">
-            {sectionTitle(t.sections.notesFinish, KEYS.notesFinish)}
+          </>)}
+          {section('notes-finish', t.sections.notesFinish, KEYS.notesFinish, <>
             <Segmented label={t.notes.fill} value={style.noteFill} onChange={(v) => patch({ noteFill: v })}
               options={[{ value: 'solid', text: t.notes.fillSolid }, { value: 'outline', text: t.notes.hollow }]} />
             {style.noteFill === 'outline' && num('outlineWidth', t.notes.outline, 1, 8, { step: 1, unit: ' px' })}
-          </div>
+          </>)}
         </>}
 
         {tab === 'keyboard' && <>
@@ -302,23 +316,19 @@ export function SidePanel() {
               <button className="btn" onClick={() => setRangeKey('auto')}>{t.keyboard.fit}</button>
             </div>
           )}
-          <div className="card">
-            {sectionTitle(t.sections.keysColors, KEYS.keysColors)}
+          {section('keys-colors', t.sections.keysColors, KEYS.keysColors, <>
             {color('whiteKey', t.keyboard.white)}
             {color('blackKey', t.keyboard.black)}
-          </div>
-          <div className="card">
-            {sectionTitle(t.sections.keysPressed, KEYS.keysPressed)}
+          </>)}
+          {section('keys-pressed', t.sections.keysPressed, KEYS.keysPressed, <>
             {bool('keySync', t.keyboard.pressedUseNote)}
             {!style.keySync && color('pressedColor', t.keyboard.pressedColor)}
-          </div>
-          <div className="card">
-            {sectionTitle(t.sections.keysSize, KEYS.keysSize)}
+          </>)}
+          {section('keys-size', t.sections.keysSize, KEYS.keysSize, <>
             {num('keyboardRatio', t.keyboard.height, 0.08, 0.3, { format: percent })}
             {num('keyPress', t.keyboard.press, 0, 12, { step: 1, unit: ' px' })}
-          </div>
-          <div className="card">
-            {sectionTitle(t.sections.keysLine, KEYS.keysLine)}
+          </>)}
+          {section('keys-line', t.sections.keysLine, KEYS.keysLine, <>
             {bool('showHitLine', t.keyboard.hitLine)}
             {style.showHitLine && <div className="indent" role="group" aria-label={t.keyboard.lineScope}>
               {bool('hitLineSync', t.keyboard.lineUseNote)}
@@ -340,26 +350,23 @@ export function SidePanel() {
                 </div>}
               </Disclosure>
             </div>}
-          </div>
+          </>)}
         </>}
 
         {tab === 'scene' && <>
-          <div className="card">
-            {sectionTitle(t.sections.sceneBg, KEYS.sceneBg)}
+          {section('scene-bg', t.sections.sceneBg, KEYS.sceneBg, <>
             {color('background', t.scene.background)}
             {num('fallSeconds', t.scene.fall, 1, 8, { step: 0.1, unit: ' s', hint: t.scene.fallHint })}
-          </div>
-          <div className="card">
-            {sectionTitle(t.sections.sceneOctaves, KEYS.octaves)}
+          </>)}
+          {section('scene-octaves', t.sections.sceneOctaves, KEYS.octaves, <>
             {bool('showOctaveLines', t.scene.octaveLines)}
             {style.showOctaveLines && <div className="indent" role="group" aria-label={t.sections.sceneOctaves}>
               {bool('octaveLineAuto', t.scene.octaveAuto)}
               {!style.octaveLineAuto && color('octaveLineColor', t.scene.octaveColor)}
               {num('octaveLineOpacity', t.scene.octaveOpacity, 0.05, 1, { format: percent })}
             </div>}
-          </div>
-          <div className="card">
-            {sectionTitle(t.sections.effectsGlow, KEYS.glow)}
+          </>)}
+          {section('scene-glow', t.sections.effectsGlow, KEYS.glow, <>
             {bool('glow', t.effects.glow)}
             {style.glow && <div className="indent" role="group" aria-label={t.effects.glow}>
               {bool('glowSync', t.effects.glowUseNote)}
@@ -368,9 +375,8 @@ export function SidePanel() {
               {num('glowRadius', t.effects.glowRadius, 2, 24, { step: 1, unit: ' px' })}
             </div>}
             {num('relief', t.effects.relief, 0, 1, { format: percent, hint: t.effects.reliefHint })}
-          </div>
-          <div className="card">
-            {sectionTitle(t.sections.effectsParticles, KEYS.particles)}
+          </>)}
+          {section('scene-particles', t.sections.effectsParticles, KEYS.particles, <>
             {bool('particles', t.particles.enable)}
             {style.particles && <div className="indent" role="group" aria-label={t.sections.effectsParticles}>
               <VisualPicker label={t.particles.type} columns={2} value={style.particleType} onChange={(v) => patch({ particleType: v })}
@@ -392,7 +398,7 @@ export function SidePanel() {
                 {bool('particleGlow', t.particles.glow)}
               </Disclosure>
             </div>}
-          </div>
+          </>)}
         </>}
 
         {tab === 'presets' && <>
