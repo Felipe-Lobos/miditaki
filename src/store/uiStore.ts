@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export const TABS = ['notes', 'keyboard', 'scene', 'effects', 'audio', 'presets'] as const;
+export const TABS = ['notes', 'keyboard', 'scene', 'effects', 'general', 'presets'] as const;
 export type Tab = (typeof TABS)[number];
 
 /** Por debajo de este ancho el panel pasa a ir debajo del canvas (móvil / tablet vertical). */
