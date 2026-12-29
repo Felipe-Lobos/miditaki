@@ -32,8 +32,9 @@
 }
 
 * { box-sizing: border-box; }
+html, body { overflow: hidden; }
 html, body, #root { height: 100%; margin: 0; }
-body { background: var(--bg); color: var(--text); font-family: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px; -webkit-font-smoothing: antialiased; }
+body { background: var(--bg); color: var(--text); font-family: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px; -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 ::selection { background: #8b83ff55; }
 
@@ -144,7 +145,7 @@ select.inline { margin-left: 0; }
 .tabs button:hover { color: var(--text); }
 .tabs button.on { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
 .tabs button:focus-visible { outline-offset: -2px; }
-.panel { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--border) transparent; --ring: var(--card); }
+.panel { flex: 1; padding: 12px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--border) transparent; --ring: var(--card); }
 .card { display: flex; flex-direction: column; gap: 14px; flex: none; padding: 12px; background: var(--card); border: 1px solid var(--border-soft); border-radius: 10px; }
 /* Dentro del panel y del modal las tarjetas no se anidan: grupos separados por espacio y una línea fina */
 .panel > .card, .modal > .card { padding: 0; background: none; border: 0; border-radius: 0; }
@@ -237,8 +238,7 @@ input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; }
 .indent { display: flex; flex-direction: column; gap: 14px; margin-left: 4px; padding-left: 12px; border-left: 2px solid var(--border-strong); }
 .group-title { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--text-2); }
 .card > .group-title:first-child { margin-bottom: -4px; }
-.mod-mark { display: inline-flex; flex: none; width: 13px; height: 13px; color: var(--modified); }
-.mod-mark svg { display: block; width: 100%; height: 100%; stroke-width: 2.2; }
+.mod-mark { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 12px; height: 14px; color: var(--modified); font-size: 10.5px; font-weight: 750; line-height: 1; letter-spacing: 0; text-transform: none; }
 .disclosure { display: flex; flex-direction: column; gap: 14px; }
 .disclosure-btn { display: inline-flex; align-items: center; align-self: flex-start; gap: 6px; min-height: 24px; padding: 2px 8px 2px 2px; background: none; border: 0; border-radius: 6px; color: var(--text-2); font: inherit; font-size: 12.5px; cursor: pointer; }
 .disclosure-btn:hover { color: var(--text); background: var(--surface); }

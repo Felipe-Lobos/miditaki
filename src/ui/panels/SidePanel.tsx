@@ -12,7 +12,7 @@ import { PRESET_GROUPS, PRESETS, type PresetGroup, type PresetId } from '../../c
 import { PresetPreview } from './PresetCard';
 import { TABS, useUiStore, type Tab } from '../../store/uiStore';
 import { exportPreset, importPreset, sanitizeStyle } from '../../core/style/presetIO';
-import { ChevronIcon, GearIcon, PencilIcon } from '../TopbarIcons';
+import { ChevronIcon, GearIcon } from '../TopbarIcons';
 import { Modal } from '../Modal';
 import { notify, useNoticeStore } from '../../store/noticeStore';
 import { t } from '../../i18n';
@@ -65,9 +65,9 @@ const readRecent = (): PresetId[] => {
   }
 };
 
-/** Marca de lápiz: valor distinto del predeterminado (nunca es decoración). */
+/** Marca «M» de modificado: valor distinto del predeterminado (nunca es decoración). */
 function ModMark() {
-  return <span className="mod-mark" aria-hidden="true"><PencilIcon /></span>;
+  return <span className="mod-mark" aria-hidden="true">M</span>;
 }
 
 function Disclosure({ id, label, open, dirty, onToggle, children }: {
